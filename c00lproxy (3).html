@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>c00lproxy</title>
+  <style>
+    :root {
+      --accent: #c00;
+      --accent-dim: #400;
+      --bg: #000;
+      --text: #fff;
+      --text-dim: #444;
+      --placeholder: #555;
+      --radius: 0px;
+      --font: system-ui, sans-serif;
+    }
+    body.bluu {
+      --accent: #4488ff;
+      --accent-dim: #112244;
+      --bg: #000;
+      --text: #fff;
+      --text-dim: #334;
+      --placeholder: #446;
+      --radius: 6px;
+      --font: system-ui, sans-serif;
+    }
+    body.terminal {
+      --accent: #00bb00;
+      --accent-dim: #003300;
+      --bg: #001400;
+      --text: #66ff66;
+      --text-dim: #1a4a1a;
+      --placeholder: #2a5a2a;
+      --radius: 0px;
+      --font: 'Courier New', Courier, monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      display: flex; flex-direction: column; height: 100vh;
+      font-family: var(--font); background: var(--bg); color: var(--text);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    #bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px; background: var(--bg); border-bottom: 2px solid var(--accent);
+    }
+
+    #bar > * {
+      height: 36px; box-sizing: border-box; line-height: 1;
+      display: inline-flex; align-items: center;
+    }
+
+    #title {
+      font-size: 13px; font-weight: bold; letter-spacing: 2px;
+      color: var(--text); white-space: nowrap;
+      border: 2px solid var(--accent); padding: 0 14px;
+      font-family: var(--font);
+    }
+
+    #theme-select {
+      padding: 0 10px; background: var(--bg); color: var(--text);
+      border: 2px solid var(--accent); font-size: 13px; outline: none;
+      cursor: pointer; font-family: var(--font);
+      border-radius: var(--radius);
+    }
+
+    #url-input {
+      flex: 1; padding: 0 12px; border: 2px solid var(--accent);
+      background: var(--bg); color: var(--text); font-size: 14px; outline: none;
+      font-family: var(--font); border-radius: var(--radius);
+    }
+    #url-input:focus { box-shadow: 0 0 6px var(--accent); }
+    #url-input::placeholder { color: var(--placeholder); }
+
+    .nav-btn, #go-btn {
+      padding: 0 14px; background: var(--bg); color: var(--text);
+      border: 2px solid var(--accent); font-size: 15px;
+      cursor: pointer; transition: background 0.15s, box-shadow 0.15s;
+      font-family: var(--font); border-radius: var(--radius);
+    }
+    #go-btn { letter-spacing: 1px; text-transform: uppercase; }
+    .nav-btn:hover, #go-btn:hover { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .nav-btn:disabled { color: var(--text-dim); border-color: var(--accent-dim); cursor: default; background: var(--bg); box-shadow: none; }
+
+    #frame-wrap { flex: 1; position: relative; border-top: 2px solid var(--accent); }
+    #frame { width: 100%; height: 100%; border: none; }
+    #placeholder {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 24px;
+      color: var(--placeholder); font-size: 15px; letter-spacing: 1px;
+      background: var(--bg); pointer-events: none; font-family: var(--font);
+      padding: 20px;
+    }
+
+    #instructions {
+      max-width: 520px; border: 2px solid var(--accent);
+      border-radius: var(--radius); padding: 18px 22px;
+      color: var(--text); font-size: 14px; letter-spacing: 0.5px;
+      line-height: 1.6; text-align: left; background: var(--bg);
+    }
+    #instructions h2 {
+      font-size: 14px; letter-spacing: 2px; margin-bottom: 10px;
+      color: var(--accent); text-transform: uppercase;
+    }
+    #instructions p { margin-bottom: 8px; }
+    #instructions p:last-child { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div id="bar">
+    <span id="title" title="v.2.2, May 2026">c00lproxy</span>
+    <select id="theme-select">
+      <option value="default">default</option>
+      <option value="bluu">bluu</option>
+      <option value="terminal">terminal</option>
+    </select>
+    <button class="nav-btn" id="back-btn" disabled>&#8592;</button>
+    <button class="nav-btn" id="fwd-btn" disabled>&#8594;</button>
+    <button class="nav-btn" id="reload-btn">&#8635;</button>
+    <input id="url-input" type="text" placeholder="enter a url..." spellcheck="false" />
+    <button id="go-btn">Go</button>
+  </div>
+  <div id="frame-wrap">
+    <div id="placeholder">
+      <div id="instructions">
+        <h2>instructions</h2>
+        <p>type a url above and press <strong>go</strong>, or type a search term to search the web.</p>
+        <p>heads up: c00lproxy can't get past most modern unblockers or school/work filters. it's mostly here to keep sites out of your browser history.</p>
+        <p style="opacity: 0.7;">version 2.2 &mdash; may 2026</p>
+      </div>
+    </div>
+    <iframe id="frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+  </div>
+  <script>
+    const input = document.getElementById('url-input');
+    const btn = document.getElementById('go-btn');
+    const frame = document.getElementById('frame');
+    const placeholder = document.getElementById('placeholder');
+    const backBtn = document.getElementById('back-btn');
+    const fwdBtn = document.getElementById('fwd-btn');
+    const reloadBtn = document.getElementById('reload-btn');
+    const themeSelect = document.getElementById('theme-select');
+
+    themeSelect.addEventListener('change', () => {
+      document.body.className = themeSelect.value === 'default' ? '' : themeSelect.value;
+    });
+
+    let history = [];
+    let cursor = -1;
+
+    function updateButtons() {
+      backBtn.disabled = cursor <= 0;
+      fwdBtn.disabled = cursor >= history.length - 1;
+    }
+
+    function load(u, pushHistory = true) {
+      placeholder.style.display = 'none';
+      frame.src = u;
+      input.value = u;
+      if (pushHistory) {
+        history = history.slice(0, cursor + 1);
+        history.push(u);
+        cursor = history.length - 1;
+      }
+      updateButtons();
+    }
+
+    function navigate() {
+      let u = input.value.trim();
+      if (!u) return;
+      if (/^https?:\/\//i.test(u)) {
+        // already a full URL
+      } else if (/^[^\s]+\.[^\s]+$/.test(u)) {
+        u = 'https://' + u;
+      } else {
+        u = 'https://www.google.com/search?q=' + encodeURIComponent(u);
+      }
+      load(u);
+    }
+
+    backBtn.addEventListener('click', () => {
+      if (cursor > 0) { cursor--; load(history[cursor], false); }
+    });
+
+    fwdBtn.addEventListener('click', () => {
+      if (cursor < history.length - 1) { cursor++; load(history[cursor], false); }
+    });
+
+    reloadBtn.addEventListener('click', () => {
+      if (frame.src) frame.src = frame.src;
+    });
+
+    btn.addEventListener('click', navigate);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') navigate(); });
+  </script>
+</body>
+</html>
